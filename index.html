@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FieldPulse — Field Survey Intelligence</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='12' fill='%231C2B4A'/%3E%3Cpolyline points='4,40 16,40 22,20 30,58 38,10 46,52 52,36 60,40 76,40' stroke='%232176AE' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cline x1='4' y1='40' x2='4' y2='72' stroke='%232A7A3B' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='4' cy='40' r='4' fill='%232176AE'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:       #1C2B4A;
+      --navy-light: #243558;
+      --green:      #2A7A3B;
+      --green-light:#34a04e;
+      --green-pale: #e8f5ec;
+      --blue:       #2176AE;
+      --blue-pale:  #eaf4fb;
+      --white:      #ffffff;
+      --off-white:  #f7f8fa;
+      --gray-100:   #f1f3f6;
+      --gray-300:   #d1d9e0;
+      --gray-500:   #7a8fa6;
+      --gray-700:   #3d4f63;
+      --text:       #1C2B4A;
+      --pulse-blue: #2176AE;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      background: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5%;
+      height: 68px;
+      background: rgba(28, 43, 74, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none;
+    }
+
+    .pulse-icon {
+      width: 38px; height: 38px;
+      flex-shrink: 0;
+    }
+
+    .nav-wordmark {
+      font-family: 'Lora', serif;
+      font-size: 1.35rem;
+      letter-spacing: -0.01em;
+    }
+    .nav-wordmark span:first-child { color: var(--white); font-weight: 700; }
+    .nav-wordmark span:last-child  { color: #34a04e; font-weight: 700; }
+
+    .nav-links {
+      display: flex; gap: 2rem; list-style: none;
+    }
+    .nav-links a {
+      color: rgba(255,255,255,0.75);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--white); }
+
+    .nav-cta {
+      background: var(--green);
+      color: var(--white) !important;
+      padding: 0.5rem 1.2rem;
+      border-radius: 4px;
+      font-weight: 600 !important;
+      transition: background 0.2s !important;
+    }
+    .nav-cta:hover { background: var(--green-light) !important; color: var(--white) !important; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      background: var(--navy);
+      display: flex; align-items: center;
+      position: relative;
+      overflow: hidden;
+      padding: 120px 5% 80px;
+    }
+
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 70% 60% at 80% 50%, rgba(42,122,59,0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 70% at 10% 80%, rgba(33,118,174,0.10) 0%, transparent 60%);
+    }
+
+    /* Animated ECG line */
+    .hero-ecg {
+      position: absolute;
+      top: 50%; right: 0;
+      transform: translateY(-50%);
+      width: 55%;
+      opacity: 0.08;
+      pointer-events: none;
+    }
+
+    .ecg-path {
+      stroke-dasharray: 1200;
+      stroke-dashoffset: 1200;
+      animation: drawEcg 2.5s ease forwards 0.5s;
+    }
+    @keyframes drawEcg {
+      to { stroke-dashoffset: 0; }
+    }
+
+    .hero-content {
+      position: relative; z-index: 2;
+      max-width: 640px;
+    }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(42,122,59,0.2);
+      border: 1px solid rgba(42,122,59,0.4);
+      color: #6dce89;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 100px;
+      margin-bottom: 2rem;
+      opacity: 0; animation: fadeUp 0.6s ease forwards 0.2s;
+    }
+    .hero-badge::before {
+      content: '';
+      width: 7px; height: 7px;
+      background: #6dce89;
+      border-radius: 50%;
+      box-shadow: 0 0 0 3px rgba(109,206,137,0.25);
+      animation: pulse-dot 2s infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(109,206,137,0.25); }
+      50% { box-shadow: 0 0 0 6px rgba(109,206,137,0.1); }
+    }
+
+    .hero h1 {
+      font-family: 'Lora', serif;
+      font-size: clamp(2.4rem, 5vw, 3.6rem);
+      font-weight: 700;
+      line-height: 1.12;
+      color: var(--white);
+      margin-bottom: 1.5rem;
+      opacity: 0; animation: fadeUp 0.7s ease forwards 0.35s;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: #6dce89;
+    }
+
+    .hero-sub {
+      font-size: 1.1rem;
+      line-height: 1.7;
+      color: rgba(255,255,255,0.65);
+      margin-bottom: 2.5rem;
+      max-width: 520px;
+      opacity: 0; animation: fadeUp 0.7s ease forwards 0.5s;
+    }
+
+    .hero-actions {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+      opacity: 0; animation: fadeUp 0.7s ease forwards 0.65s;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: var(--white);
+      padding: 0.9rem 2rem;
+      border-radius: 5px;
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-primary:hover { background: var(--green-light); transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.85);
+      padding: 0.9rem 2rem;
+      border-radius: 5px;
+      border: 1px solid rgba(255,255,255,0.18);
+      font-size: 1rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.14); }
+
+    .hero-stats {
+      display: flex; gap: 2.5rem; flex-wrap: wrap;
+      margin-top: 3.5rem;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      opacity: 0; animation: fadeUp 0.7s ease forwards 0.8s;
+    }
+    .stat-item {}
+    .stat-num {
+      font-family: 'Lora', serif;
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1;
+    }
+    .stat-num span { color: #6dce89; }
+    .stat-label {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.5);
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── SECTION BASE ── */
+    section { padding: 100px 5%; }
+
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 0.75rem;
+    }
+
+    .section-title {
+      font-family: 'Lora', serif;
+      font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+
+    .section-sub {
+      font-size: 1.05rem;
+      color: var(--gray-500);
+      line-height: 1.7;
+      max-width: 560px;
+    }
+
+    .container { max-width: 1100px; margin: 0 auto; }
+
+    /* ── PROBLEM ── */
+    .problem { background: var(--off-white); }
+
+    .problem-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3.5rem;
+    }
+
+    .problem-card {
+      background: var(--white);
+      border-radius: 10px;
+      padding: 2rem 1.75rem;
+      border: 1px solid var(--gray-300);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .problem-card:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0,0,0,0.08); }
+
+    .problem-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+    .problem-card:nth-child(1)::before { background: #e74c3c; }
+    .problem-card:nth-child(2)::before { background: #e67e22; }
+    .problem-card:nth-child(3)::before { background: #8e44ad; }
+    .problem-card:nth-child(4)::before { background: var(--blue); }
+
+    .problem-icon {
+      font-size: 1.8rem;
+      margin-bottom: 1rem;
+    }
+    .problem-card h3 {
+      font-family: 'Lora', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+      color: var(--navy);
+    }
+    .problem-card p {
+      font-size: 0.9rem;
+      color: var(--gray-500);
+      line-height: 1.6;
+    }
+
+    /* ── HOW IT WORKS ── */
+    .how { background: var(--white); }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      margin-top: 3.5rem;
+      position: relative;
+    }
+
+    .steps::before {
+      content: '';
+      position: absolute;
+      top: 36px; left: calc(12.5% + 24px); right: calc(12.5% + 24px);
+      height: 2px;
+      background: linear-gradient(90deg, var(--green), var(--blue));
+      z-index: 0;
+    }
+
+    .step {
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center;
+      padding: 0 1rem;
+      position: relative; z-index: 1;
+    }
+
+    .step-circle {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Lora', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 1.25rem;
+      position: relative;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    }
+    .step:nth-child(1) .step-circle,
+    .step:nth-child(3) .step-circle { background: var(--green); }
+    .step:nth-child(2) .step-circle,
+    .step:nth-child(4) .step-circle { background: var(--blue); }
+
+    .step-icon { font-size: 1.3rem; margin-bottom: 0.5rem; }
+
+    .step h3 {
+      font-family: 'Lora', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 0.5rem;
+    }
+    .step p {
+      font-size: 0.875rem;
+      color: var(--gray-500);
+      line-height: 1.6;
+    }
+
+    /* ── FEATURES ── */
+    .features { background: var(--navy); }
+    .features .section-label { color: #6dce89; }
+    .features .section-title { color: var(--white); }
+    .features .section-sub { color: rgba(255,255,255,0.55); }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+      margin-top: 3.5rem;
+    }
+
+    .feature-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 2rem;
+      display: flex; gap: 1.25rem;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .feature-card:hover { background: rgba(255,255,255,0.08); transform: translateY(-2px); }
+
+    .feature-icon-wrap {
+      width: 48px; height: 48px; flex-shrink: 0;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+    }
+    .feature-card:nth-child(1) .feature-icon-wrap,
+    .feature-card:nth-child(3) .feature-icon-wrap { background: rgba(42,122,59,0.25); }
+    .feature-card:nth-child(2) .feature-icon-wrap,
+    .feature-card:nth-child(4) .feature-icon-wrap { background: rgba(33,118,174,0.25); }
+
+    .feature-card h3 {
+      font-family: 'Lora', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 0.5rem;
+    }
+    .feature-card p {
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.55);
+      line-height: 1.65;
+    }
+
+    /* ── OFFER ── */
+    .offer { background: var(--off-white); }
+
+    .offer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-top: 3.5rem;
+    }
+
+    .offer-card {
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .offer-card-header {
+      padding: 2rem 2rem 1.5rem;
+    }
+
+    .offer-card-body {
+      padding: 0 2rem 2rem;
+    }
+
+    .offer-card.pilot { background: var(--navy); }
+    .offer-card.scale { background: var(--white); border: 2px solid var(--gray-300); }
+
+    .offer-phase {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+    .pilot .offer-phase { color: #6dce89; }
+    .scale .offer-phase { color: var(--green); }
+
+    .offer-headline {
+      font-family: 'Lora', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 0.3rem;
+    }
+    .pilot .offer-headline { color: var(--white); }
+    .scale .offer-headline { color: var(--navy); }
+
+    .offer-sub {
+      font-size: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .pilot .offer-sub { color: #6dce89; }
+    .scale .offer-sub { color: var(--green); font-weight: 600; }
+
+    .offer-list {
+      list-style: none;
+      display: flex; flex-direction: column; gap: 0.75rem;
+    }
+    .offer-list li {
+      display: flex; align-items: flex-start; gap: 10px;
+      font-size: 0.9rem;
+    }
+    .pilot .offer-list li { color: rgba(255,255,255,0.75); }
+    .scale .offer-list li { color: var(--gray-700); }
+
+    .check { color: var(--green); font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+    .pilot .check { color: #6dce89; }
+
+    .tier-rows {
+      display: flex; flex-direction: column; gap: 0.75rem;
+    }
+
+    .tier-row {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--gray-100);
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+    }
+    .tier-label { font-size: 0.9rem; color: var(--gray-700); }
+    .tier-price { font-size: 1rem; font-weight: 700; color: var(--green); }
+
+    .offer-note {
+      margin-top: 1rem;
+      font-size: 0.82rem;
+      color: var(--gray-500);
+      font-style: italic;
+    }
+
+    /* ── REQUIREMENTS ── */
+    .requirements { background: var(--white); }
+
+    .req-list {
+      display: flex; flex-direction: column; gap: 1.25rem;
+      margin-top: 3.5rem;
+      max-width: 760px;
+    }
+
+    .req-item {
+      display: flex; gap: 1.5rem; align-items: flex-start;
+      background: var(--gray-100);
+      border-radius: 10px;
+      padding: 1.75rem;
+      border-left: 4px solid transparent;
+      transition: transform 0.2s;
+    }
+    .req-item:hover { transform: translateX(4px); }
+    .req-item:nth-child(1) { border-left-color: var(--green); }
+    .req-item:nth-child(2) { border-left-color: var(--blue); }
+    .req-item:nth-child(3) { border-left-color: #8e44ad; }
+
+    .req-num {
+      width: 44px; height: 44px; flex-shrink: 0;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Lora', serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--white);
+    }
+    .req-item:nth-child(1) .req-num { background: var(--green); }
+    .req-item:nth-child(2) .req-num { background: var(--blue); }
+    .req-item:nth-child(3) .req-num { background: #8e44ad; }
+
+    .req-content h3 {
+      font-family: 'Lora', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 0.4rem;
+    }
+    .req-content p {
+      font-size: 0.9rem;
+      color: var(--gray-500);
+      line-height: 1.65;
+    }
+
+    .req-footer {
+      margin-top: 2rem;
+      padding: 1.25rem 1.75rem;
+      background: var(--green-pale);
+      border-radius: 8px;
+      border-left: 4px solid var(--green);
+      max-width: 760px;
+      font-size: 0.95rem;
+      color: var(--green);
+      font-weight: 600;
+      font-style: italic;
+    }
+
+    /* ── COST CONTEXT ── */
+    .cost { background: var(--navy); padding: 80px 5%; }
+    .cost .section-label { color: #6dce89; }
+    .cost .section-title { color: var(--white); }
+
+    .cost-compare {
+      display: flex; gap: 2rem; align-items: center;
+      margin-top: 3rem;
+      flex-wrap: wrap;
+    }
+
+    .cost-bar-wrap { flex: 1; min-width: 260px; }
+
+    .cost-bar-label {
+      display: flex; justify-content: space-between;
+      margin-bottom: 0.5rem;
+    }
+    .cost-bar-label span { font-size: 0.875rem; color: rgba(255,255,255,0.6); }
+    .cost-bar-label strong { font-size: 0.875rem; color: var(--white); }
+
+    .cost-bar {
+      height: 12px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.1);
+      overflow: hidden;
+    }
+    .cost-bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      width: 0;
+      transition: width 1.2s ease;
+    }
+    .bar-traditional .cost-bar-fill { background: #e74c3c; width: 100%; }
+    .bar-fieldpulse .cost-bar-fill { background: var(--green); width: 5.5%; }
+
+    .cost-saving {
+      background: rgba(42,122,59,0.2);
+      border: 1px solid rgba(42,122,59,0.4);
+      border-radius: 10px;
+      padding: 2rem;
+      text-align: center;
+      min-width: 200px;
+    }
+    .cost-saving-num {
+      font-family: 'Lora', serif;
+      font-size: 3rem;
+      font-weight: 700;
+      color: #6dce89;
+      line-height: 1;
+    }
+    .cost-saving-label {
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.55);
+      margin-top: 0.4rem;
+    }
+
+    /* ── TARGET CLIENTS ── */
+    .clients { background: var(--off-white); padding: 80px 5%; }
+
+    .clients-grid {
+      display: flex; flex-wrap: wrap; gap: 1rem;
+      margin-top: 2.5rem;
+    }
+
+    .client-chip {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--white);
+      border: 1.5px solid var(--gray-300);
+      border-radius: 100px;
+      padding: 0.6rem 1.2rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--navy);
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .client-chip:hover { border-color: var(--green); background: var(--green-pale); }
+    .client-chip::before {
+      content: '';
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+    }
+
+    /* ── CTA ── */
+    .cta-section {
+      background: var(--navy);
+      padding: 120px 5%;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-section::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 80% at 50% 50%, rgba(42,122,59,0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .cta-section .section-label { color: #6dce89; }
+
+    .cta-title {
+      font-family: 'Lora', serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1.15;
+      margin-bottom: 1rem;
+      position: relative;
+    }
+
+    .cta-sub {
+      font-size: 1.05rem;
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 2.5rem;
+      max-width: 480px;
+      margin-left: auto; margin-right: auto;
+      line-height: 1.7;
+      position: relative;
+    }
+
+    .cta-actions {
+      display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+      position: relative;
+    }
+
+    .btn-large {
+      padding: 1rem 2.5rem;
+      font-size: 1.05rem;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #111e30;
+      padding: 2.5rem 5%;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 1rem;
+    }
+
+    .footer-logo {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .footer-wordmark {
+      font-family: 'Lora', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .footer-wordmark span:first-child { color: var(--white); }
+    .footer-wordmark span:last-child  { color: #34a04e; }
+
+    .footer-tagline {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.35);
+      margin-top: 2px;
+    }
+
+    footer p {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.3);
+    }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .steps { grid-template-columns: 1fr 1fr; }
+      .steps::before { display: none; }
+      .features-grid { grid-template-columns: 1fr; }
+      .offer-grid { grid-template-columns: 1fr; }
+      .cost-compare { flex-direction: column; }
+      .hero-stats { gap: 1.5rem; }
+    }
+
+    @media (max-width: 480px) {
+      .steps { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo">
+      <svg class="pulse-icon" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polyline points="4,40 16,40 22,20 30,58 38,10 46,52 52,36 60,40 76,40"
+          stroke="#2176AE" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <line x1="4" y1="40" x2="4" y2="72" stroke="#2A7A3B" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="4" cy="40" r="3.5" fill="#2176AE"/>
+      </svg>
+      <div class="nav-wordmark">
+        <span>Field</span><span>Pulse</span>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#how">How It Works</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#offer">Pricing</a></li>
+      <li><a href="#contact" class="nav-cta">Get in Touch</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="hero-bg"></div>
+    <svg class="hero-ecg" viewBox="0 0 900 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <polyline class="ecg-path"
+        points="0,150 80,150 120,150 150,60 180,240 210,30 240,210 270,120 310,150 360,150 440,150"
+        stroke="#2176AE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>
+    <div class="hero-content">
+      <div class="hero-badge">Free 200-household pilot available now</div>
+      <h1>AI-Powered Phone Surveys for <em>Field Research</em></h1>
+      <p class="hero-sub">Reach thousands of respondents in their own language. Collect structured data at a fraction of the cost. No field enumerators required.</p>
+      <div class="hero-actions">
+        <a href="#contact" class="btn-primary btn-large">Start Free Pilot →</a>
+        <a href="#how" class="btn-secondary btn-large">See How It Works</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-num">200<span>+</span></div>
+          <div class="stat-label">Free pilot households</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">80<span>%+</span></div>
+          <div class="stat-label">Cost reduction vs. field teams</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num"><span>&lt;</span>$5</div>
+          <div class="stat-label">Per survey completed</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section class="problem" id="problem">
+    <div class="container">
+      <div class="reveal">
+        <div class="section-label">The Challenge</div>
+        <h2 class="section-title">Traditional Surveys Are Expensive, Slow, and Inconsistent</h2>
+        <p class="section-sub">Field enumeration in rural settings costs $15–40 per interview and takes weeks to deliver. FieldPulse changes the economics entirely.</p>
+      </div>
+      <div class="problem-grid">
+        <div class="problem-card reveal reveal-delay-1">
+          <div class="problem-icon">💸</div>
+          <h3>High Cost</h3>
+          <p>Hiring, training & deploying field enumerators is expensive — $15–40/interview in rural settings.</p>
+        </div>
+        <div class="problem-card reveal reveal-delay-2">
+          <div class="problem-icon">⏳</div>
+          <h3>Slow Turnaround</h3>
+          <p>Manual data collection takes weeks. By the time results arrive, the window for action has passed.</p>
+        </div>
+        <div class="problem-card reveal reveal-delay-3">
+          <div class="problem-icon">⚠️</div>
+          <h3>Data Quality Issues</h3>
+          <p>Enumerator bias, transcription errors, and inconsistent probing affect data reliability.</p>
+        </div>
+        <div class="problem-card reveal reveal-delay-4">
+          <div class="problem-icon">🗣️</div>
+          <h3>Language Barriers</h3>
+          <p>Local languages and dialects in target regions are poorly served by standard IVR phone systems.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how" id="how">
+    <div class="container">
+      <div class="reveal">
+        <div class="section-label">The Process</div>
+        <h2 class="section-title">How FieldPulse Works</h2>
+        <p class="section-sub">Four steps from contact list to clean dataset — fully automated, real-time, and delivered in days.</p>
+      </div>
+      <div class="steps">
+        <div class="step reveal reveal-delay-1">
+          <div class="step-circle">1</div>
+          <div class="step-icon">📞</div>
+          <h3>Outbound Call</h3>
+          <p>The system automatically dials respondents on your contact list.</p>
+        </div>
+        <div class="step reveal reveal-delay-2">
+          <div class="step-circle">2</div>
+          <div class="step-icon">🎙️</div>
+          <h3>AI Conversation</h3>
+          <p>Claude AI conducts a natural voice survey in the respondent's local language.</p>
+        </div>
+        <div class="step reveal reveal-delay-3">
+          <div class="step-circle">3</div>
+          <div class="step-icon">🗄️</div>
+          <h3>Data Captured</h3>
+          <p>Every response transcribed, parsed, and saved in structured format instantly.</p>
+        </div>
+        <div class="step reveal reveal-delay-4">
+          <div class="step-circle">4</div>
+          <div class="step-icon">📊</div>
+          <h3>Insights Delivered</h3>
+          <p>Clean dataset and analysis report ready within days of field completion.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features" id="features">
+    <div class="container">
+      <div class="reveal">
+        <div class="section-label">Capabilities</div>
+        <h2 class="section-title">What Makes FieldPulse Different</h2>
+        <p class="section-sub">Built for the realities of field surveys — language variation, low literacy, and the need for fast, structured data.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card reveal reveal-delay-1">
+          <div class="feature-icon-wrap">🌐</div>
+          <div>
+            <h3>Multi-language</h3>
+            <p>Any language, any region — with dialect-aware fuzzy matching that handles natural, unscripted responses from diverse populations.</p>
+          </div>
+        </div>
+        <div class="feature-card reveal reveal-delay-2">
+          <div class="feature-icon-wrap">⚡</div>
+          <div>
+            <h3>Real-time Data</h3>
+            <p>Responses captured and structured instantly. No manual entry, no transcription lag, no human in the loop.</p>
+          </div>
+        </div>
+        <div class="feature-card reveal reveal-delay-3">
+          <div class="feature-icon-wrap">🔄</div>
+          <div>
+            <h3>Smart Clarification</h3>
+            <p>AI re-prompts intelligently when answers are unclear — up to 3 attempts before gracefully advancing to the next question.</p>
+          </div>
+        </div>
+        <div class="feature-card reveal reveal-delay-4">
+          <div class="feature-icon-wrap">🌾</div>
+          <div>
+            <h3>Context-Adapted</h3>
+            <p>Prompts and parsing tuned to your survey topic — whether livelihoods, food security, health, or community programs.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OFFER / PRICING -->
+  <section class="offer" id="offer">
+    <div class="container">
+      <div class="reveal">
+        <div class="section-label">Our Offer</div>
+        <h2 class="section-title">Start for Free. Scale with Confidence.</h2>
+        <p class="section-sub">We invest the technology. You invest the time. Together we prove the data quality before any financial commitment.</p>
+      </div>
+      <div class="offer-grid">
+        <div class="offer-card pilot reveal reveal-delay-1">
+          <div class="offer-card-header">
+            <div class="offer-phase">Phase 1 — Pilot</div>
+            <div class="offer-headline">200 Households</div>
+            <div class="offer-sub">At No Cost</div>
+          </div>
+          <div class="offer-card-body">
+            <ul class="offer-list">
+              <li><span class="check">✓</span> Survey instrument design & testing</li>
+              <li><span class="check">✓</span> Outbound calling in your target language</li>
+              <li><span class="check">✓</span> Full transcription and response parsing</li>
+              <li><span class="check">✓</span> Clean structured dataset delivered</li>
+              <li><span class="check">✓</span> Quality review session with your team</li>
+            </ul>
+          </div>
+        </div>
+        <div class="offer-card scale reveal reveal-delay-2">
+          <div class="offer-card-header">
+            <div class="offer-phase">Phase 2 — Scale</div>
+            <div class="offer-headline">2,000–10,000+</div>
+            <div class="offer-sub">Conditional on pilot quality</div>
+          </div>
+          <div class="offer-card-body">
+            <div class="tier-rows">
+              <div class="tier-row">
+                <span class="tier-label">2,000 households</span>
+                <span class="tier-price">$5.00 / respondent</span>
+              </div>
+              <div class="tier-row">
+                <span class="tier-label">5,000 households</span>
+                <span class="tier-price">$3.50 / respondent</span>
+              </div>
+              <div class="tier-row">
+                <span class="tier-label">10,000+ households</span>
+                <span class="tier-price">$2.50 / respondent</span>
+              </div>
+            </div>
+            <p class="offer-note">Data analysis & reporting available as an add-on, priced separately.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COST CONTEXT -->
+  <section class="cost" id="cost">
+    <div class="container">
+      <div class="reveal">
+        <div class="section-label">Cost Comparison</div>
+        <h2 class="section-title">80%+ Reduction in Per-Interview Cost</h2>
+      </div>
+      <div class="cost-compare">
+        <div class="cost-bar-wrap reveal reveal-delay-1">
+          <div class="cost-bar-label">
+            <span>Traditional field enumeration</span>
+            <strong>$15–40 / interview</strong>
+          </div>
+          <div class="cost-bar bar-traditional">
+            <div class="cost-bar-fill"></div>
+          </div>
+          <div style="margin-top: 1.5rem;">
+            <div class="cost-bar-label">
+              <span>FieldPulse (8-min call)</span>
+              <strong style="color: #6dce89;">&lt;$5 / survey</strong>
+            </div>
+            <div class="cost-bar bar-fieldpulse">
+              <div class="cost-bar-fill"></div>
+            </div>
+          </div>
+        </div>
+        <div class="cost-saving reveal reveal-delay-2">
+          <div class="cost-saving-num">80%+</div>
+          <div class="cost-saving-label">Lower cost per interview at scale</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REQUIREMENTS -->
+  <section class="requirements" id="requirements">
+    <div class="container">
+      <div class="reveal">
+        <div class="section-label">What We Need From You</div>
+        <h2 class="section-title">Three Things to Get Started</h2>
+        <p class="section-sub">We handle the technology end-to-end. Here's what your team provides.</p>
+      </div>
+      <div class="req-list">
+        <div class="req-item reveal reveal-delay-1">
+          <div class="req-num">01</div>
+          <div class="req-content">
+            <h3>Survey Questions</h3>
+            <p>Up to 15 key questions on your priority topics. You provide the subject matter — we refine the wording and test for voice delivery in your target languages.</p>
+          </div>
+        </div>
+        <div class="req-item reveal reveal-delay-2">
+          <div class="req-num">02</div>
+          <div class="req-content">
+            <h3>Household Contact List</h3>
+            <p>Names, phone numbers, district/block, and preferred language. The cleaner and more complete the list, the higher the completion rate.</p>
+          </div>
+        </div>
+        <div class="req-item reveal reveal-delay-3">
+          <div class="req-num">03</div>
+          <div class="req-content">
+            <h3>Definition of Success</h3>
+            <p>Before the pilot begins, let's agree on what acceptable data looks like: completion rate threshold, response coherence criteria, and the data format you need.</p>
+          </div>
+        </div>
+      </div>
+      <div class="req-footer reveal">
+        We handle everything else — survey design, testing, calling, data processing, and delivery.
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section" id="contact">
+    <div class="reveal">
+      <div class="section-label">Get Started</div>
+      <h2 class="cta-title">Ready to Run Your Free Pilot?</h2>
+      <p class="cta-sub">Zero cost to you. Full proof of concept. Let's run 200 surveys together and show you what the data looks like.</p>
+      <div class="cta-actions">
+        <a href="mailto:marcelgatto@gmail.com" class="btn-primary btn-large">Schedule a Call →</a>
+        <a href="#offer" class="btn-secondary btn-large">View Pricing</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">
+      <svg width="28" height="28" viewBox="0 0 80 80" fill="none">
+        <polyline points="4,40 16,40 22,20 30,58 38,10 46,52 52,36 60,40 76,40"
+          stroke="#2176AE" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="4" y1="40" x2="4" y2="72" stroke="#2A7A3B" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="4" cy="40" r="4" fill="#2176AE"/>
+      </svg>
+      <div>
+        <div class="footer-wordmark"><span>Field</span><span>Pulse</span></div>
+        <div class="footer-tagline">Field Survey Intelligence</div>
+      </div>
+    </div>
+    <p>© 2026 FieldPulse. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Animate cost bars on scroll
+    const barObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.querySelectorAll('.cost-bar-fill').forEach(fill => {
+            fill.style.width = fill.parentElement.classList.contains('bar-fieldpulse') ? '5.5%' : '100%';
+          });
+        }
+      });
+    }, { threshold: 0.3 });
+
+    document.querySelectorAll('.cost-compare').forEach(el => barObserver.observe(el));
+
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
